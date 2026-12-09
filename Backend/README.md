@@ -55,6 +55,8 @@ FRONTEND_ORIGIN=http://localhost:5173
 SUPER_ADMIN_NAME=FileGuard Super Admin
 SUPER_ADMIN_EMAIL=superadmin@example.com
 SUPER_ADMIN_PASSWORD=replace-with-a-strong-password
+# Optional Google OAuth Web client ID (same value as frontend VITE_GOOGLE_CLIENT_ID)
+GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
 # Optional, but required for password recovery and email security notifications
 SMTP_HOST=
 SMTP_PORT=
@@ -198,12 +200,36 @@ the owner can view any text diff and download the changed copy.
 
 ## Frontend behavior
 
-For Google sign-in, configure the OAuth client as a Web application and add the
-frontend's production URL (and `http://localhost:5173` for local development) to
-its authorized JavaScript origins. Set `GOOGLE_CLIENT_ID` on the API host and
-`VITE_GOOGLE_CLIENT_ID` on the frontend host, then redeploy both. FileGuard
-verifies Google ID tokens on the API; the OAuth client secret is not used by
-this sign-in flow and must never be placed in frontend configuration.
+### Configuring Google sign-in
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), select or
+   create a project and configure its OAuth consent screen. While the app is in
+   testing mode, add each person who needs to sign in as a test user; publish
+   the consent screen when you are ready for general use.
+2. Create an OAuth client ID with application type **Web application**.
+   Under **Authorized JavaScript origins**, add the exact frontend origins,
+   including scheme and port: `http://localhost:5173` for local development and
+   your production frontend origin (for example, `https://your-site.example`).
+   Do not add a path or trailing slash. This sign-in flow does not need an
+   authorized redirect URI.
+3. Copy the client ID (ending in
+   `.apps.googleusercontent.com`) into `Backend/.env` as `GOOGLE_CLIENT_ID`
+   and into `frontend/.env.local` as `VITE_GOOGLE_CLIENT_ID`. Use the same ID
+   in both files. For frontend deployments, set `VITE_GOOGLE_CLIENT_ID` in the
+   hosting provider's build environment; set `GOOGLE_CLIENT_ID` in the API
+   host's runtime environment. Restart the local servers or rebuild and
+   redeploy after changing these values.
+4. Open `/login` or `/register` on a listed origin. The Google button appears
+   when the frontend variable is set. If it is not set, FileGuard explains
+   that Google sign-in is not configured.
+
+The browser uses Google Identity Services to obtain an ID token, then sends it
+to `POST /api/auth/google`. The API validates the token's signature, audience
+(against `GOOGLE_CLIENT_ID`), and verified email before creating or signing in
+the FileGuard account. Existing accounts with the same verified email are
+linked to that Google identity; user roles are not changed. Super-admin MFA
+continues to apply. The OAuth client ID is public; this flow does not use a
+client secret. Never put a client secret in frontend configuration.
 
 The super-admin is redirected to `/superadmin` after sign-in. Legacy
 browser-only file lists and verification history are not automatically

@@ -26,7 +26,7 @@ function PasswordVisibilityIcon({ visible }) {
 
 export default function Auth({ mode, onSuccess }) {
   const isRegister = mode === "register";
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "567748304354-vaekl40rk57g04qrsdiiv8lmb8e3sqk3.apps.googleusercontent.com";
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   const navigate = useNavigate();
   const toast = useToast();
   const googleButtonRef = useRef(null);
@@ -196,6 +196,9 @@ export default function Auth({ mode, onSuccess }) {
               <div className="google-auth-divider"><span>or</span></div>
               <div className="google-signin-button" ref={googleButtonRef} />
             </>
+          )}
+          {!challengeToken && !googleClientId && (
+            <p className="hint">Google sign-in is not configured yet. Contact your FileGuard administrator.</p>
           )}
           <form onSubmit={submit}>
             {challengeToken ? (

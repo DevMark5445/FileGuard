@@ -11,6 +11,10 @@
         {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "clipboard-read=(self), clipboard-write=(self)"
         }
       ]
     }

@@ -1,4 +1,9 @@
 {
+  "build": {
+    "env": {
+      "VITE_GOOGLE_CLIENT_ID": "567748304354-vaekl40rk57g04qrsdiiv8lmb8e3sqk3.apps.googleusercontent.com"
+    }
+  },
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://fileguard-hv9m.onrender.com/api/:path*" },
     { "source": "/login", "destination": "/index.html" },

@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 
-export default function Navbar({ alertCount = 0, user, onSignOut }) {
+export default function Navbar({ alertCount = 0, user, onSignOut, signingOut = false }) {
   const links = user?.role === "admin"
     ? [{ to: "/admin", label: "Admin Dashboard", end: true, badge: alertCount }]
     : user?.role === "superadmin"
@@ -33,12 +33,12 @@ export default function Navbar({ alertCount = 0, user, onSignOut }) {
       <div className="nav-user">
         <strong>{user?.name}</strong>
         <small>{user?.email}<br />{user?.role === "superadmin" ? "Super admin" : user?.role === "admin" ? "Administrator" : "User"}</small>
-        <button type="button" className="nav-logout" onClick={onSignOut}>
-          Sign out
+        <button type="button" className="nav-logout" onClick={onSignOut} disabled={signingOut}>
+          {signingOut ? "Signing out…" : "Sign out"}
         </button>
       </div>
-      <button type="button" className="nav-logout nav-logout-mobile" onClick={onSignOut}>
-        Sign out
+      <button type="button" className="nav-logout nav-logout-mobile" onClick={onSignOut} disabled={signingOut}>
+        {signingOut ? "Signing out…" : "Sign out"}
       </button>
     </nav>
   );

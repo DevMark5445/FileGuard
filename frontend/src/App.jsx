@@ -20,7 +20,7 @@ import Recover from "./Pages/Recover.jsx";
 import { AppSkeleton } from "./components/Skeleton.jsx";
 import AdminDashboard from "./Pages/AdminDashboard.jsx";
 
-function AppLayout({ user, onSignOut }) {
+function AppLayout({ user, onSignOut, signingOut }) {
   const toast = useToast();
   const [alertCount, setAlertCount] = useState(0);
   const [alertError, setAlertError] = useState("");
@@ -73,7 +73,7 @@ function AppLayout({ user, onSignOut }) {
 
   return (
     <div className="app-shell">
-      <Navbar alertCount={alertCount} user={user} onSignOut={onSignOut} />
+      <Navbar alertCount={alertCount} user={user} onSignOut={onSignOut} signingOut={signingOut} />
       <main className="app-main">
         {alertError && <p role="alert" className="mb-4 text-bad">{alertError}</p>}
         <p className={`monitoring-status monitoring-${monitoringStatus}`} role="status" title={monitoringError || undefined}>
@@ -87,7 +87,7 @@ function AppLayout({ user, onSignOut }) {
   );
 }
 
-function AppRoutes({ user, onAuthenticate, onSignOut }) {
+function AppRoutes({ user, onAuthenticate, onSignOut, signingOut }) {
   return (
     <Routes>
       <Route
@@ -101,7 +101,7 @@ function AppRoutes({ user, onAuthenticate, onSignOut }) {
       <Route path="/forgot-password" element={user ? <Navigate to="/" replace /> : <Recover mode="forgot" />} />
       <Route path="/reset-password" element={user ? <Navigate to="/" replace /> : <Recover mode="reset" />} />
       <Route
-        element={user ? <AppLayout user={user} onSignOut={onSignOut} /> : <Navigate to="/login" replace />}
+        element={user ? <AppLayout user={user} onSignOut={onSignOut} signingOut={signingOut} /> : <Navigate to="/login" replace />}
       >
         <Route index element={user?.role === "superadmin" ? <Navigate to="/superadmin" replace /> : user?.role === "admin" ? <Navigate to="/admin" replace /> : <Dashboard />} />
         <Route path="files" element={<MyFiles />} />
@@ -120,6 +120,7 @@ function AppContent() {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     initializeAuth()
@@ -134,12 +135,26 @@ function AppContent() {
   }, []);
 
   const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    let signOutError;
+    const animationDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800;
+
     try {
-      await signOut();
+      await Promise.all([
+        signOut().catch((error) => {
+          signOutError = error;
+        }),
+        new Promise((resolve) => window.setTimeout(resolve, animationDuration)),
+      ]);
     } catch (error) {
-      toast(error instanceof Error ? error.message : "Could not revoke the server session.");
+      signOutError = error;
     } finally {
+      if (signOutError) {
+        toast(signOutError instanceof Error ? signOutError.message : "Could not revoke the server session.");
+      }
       setUser(null);
+      setSigningOut(false);
     }
   };
 
@@ -150,7 +165,21 @@ function AppContent() {
       ) : authError ? (
         <p className="startup-error" role="alert">{authError}</p>
       ) : (
-        <AppRoutes user={user} onAuthenticate={setUser} onSignOut={handleSignOut} />
+        <>
+          <AppRoutes user={user} onAuthenticate={setUser} onSignOut={handleSignOut} signingOut={signingOut} />
+          {signingOut && (
+            <div className="signout-overlay" role="status" aria-live="polite" aria-label="Signing out">
+              <div className="signout-card">
+                <div className="signout-icon" aria-hidden="true">
+                  <span className="signout-door" />
+                  <span className="signout-arrow">→</span>
+                </div>
+                <strong>Signing out…</strong>
+                <span>Securing your session</span>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </BrowserRouter>
   );

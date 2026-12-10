@@ -8,7 +8,9 @@ const monitoringRoutes = require("./routes/monitoringRoutes");
 const app = express();
 
 app.disable("x-powered-by");
-app.use(cors({ origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173" }));
+app.use(cors({
+  origin: [process.env.FRONTEND_ORIGIN || "http://localhost:5173", "https://file-guard-h7z9.vercel.app"],
+}));
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));

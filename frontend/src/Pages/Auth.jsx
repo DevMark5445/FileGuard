@@ -191,15 +191,6 @@ export default function Auth({ mode, onSuccess }) {
             <Link to="/login" role="tab" aria-selected={!isRegister} className={!isRegister ? "on" : ""}>Sign in</Link>
             <Link to="/register" role="tab" aria-selected={isRegister} className={isRegister ? "on" : ""}>Register</Link>
           </div>}
-          {!challengeToken && googleClientId && (
-            <>
-              <div className="google-auth-divider"><span>or</span></div>
-              <div className="google-signin-button" ref={googleButtonRef} />
-            </>
-          )}
-          {!challengeToken && !googleClientId && (
-            <p className="hint">Google sign-in is not configured yet. Contact your FileGuard administrator.</p>
-          )}
           <form onSubmit={submit}>
             {challengeToken ? (
               <>
@@ -241,6 +232,15 @@ export default function Auth({ mode, onSuccess }) {
               {busy ? "Please wait…" : challengeToken ? "Verify and sign in" : isRegister ? "Create account" : "Sign in"}
             </button>
           </form>
+          {!challengeToken && googleClientId && (
+            <>
+              <div className="google-auth-divider"><span>or</span></div>
+              <div className="google-signin-button" ref={googleButtonRef} />
+            </>
+          )}
+          {!challengeToken && !googleClientId && (
+            <p className="hint">Google sign-in is not configured yet. Contact your FileGuard administrator.</p>
+          )}
           {!challengeToken && !isRegister && (
             <p className="hint"><Link to="/forgot-password">Forgot your password?</Link></p>
           )}
